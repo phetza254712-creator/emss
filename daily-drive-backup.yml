@@ -1,0 +1,35 @@
+name: EMS Daily Google Drive Backup
+
+on:
+  schedule:
+    - cron: "0 1 * * *" # 08:00 Thailand time (UTC+7)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Request server-side Google Drive backup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required GitHub Secrets
+        env:
+          EMS_APP_URL: ${{ secrets.EMS_APP_URL }}
+          ADMIN_USER: ${{ secrets.ADMIN_USER }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          test -n "$EMS_APP_URL" || (echo "Missing secret EMS_APP_URL" && exit 1)
+          test -n "$ADMIN_USER" || (echo "Missing secret ADMIN_USER" && exit 1)
+          test -n "$ADMIN_PASSWORD" || (echo "Missing secret ADMIN_PASSWORD" && exit 1)
+
+      - name: Trigger backup
+        env:
+          EMS_APP_URL: ${{ secrets.EMS_APP_URL }}
+          ADMIN_USER: ${{ secrets.ADMIN_USER }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          curl --fail --silent --show-error --retry 3 \
+            --user "$ADMIN_USER:$ADMIN_PASSWORD" \
+            --request POST "${EMS_APP_URL%/}/api/drive/backup"
+          echo "Daily Google Drive backup request completed."

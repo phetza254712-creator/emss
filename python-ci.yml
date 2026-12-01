@@ -1,0 +1,79 @@
+name: EMS Management Pro - Python CI and Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ems-management-python-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test Python backend
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:///./data/ci_test.db
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile Python files
+        run: python -m compileall -q app tests scripts
+
+      - name: Run automated tests
+        run: pytest -q
+
+      - name: Import FastAPI application
+        run: python -c "from app.main import app; print(app.title)"
+
+      - name: Build Docker image
+        run: docker build --tag ems-management-pro:ci .
+
+      - name: Upload source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ems-management-pro-python-source
+          path: |
+            app/
+            tests/
+            requirements.txt
+            Dockerfile
+            render.yaml
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy-render:
+    name: Trigger Render deployment (optional)
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deployment when hook is configured
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK" ]; then
+            curl --fail --silent --show-error --retry 3 -X POST "$RENDER_DEPLOY_HOOK"
+            echo "Render deploy hook triggered."
+          else
+            echo "RENDER_DEPLOY_HOOK is not set; skipping automatic deploy. CI passed."
+          fi

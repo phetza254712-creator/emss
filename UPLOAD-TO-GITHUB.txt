@@ -1,0 +1,16 @@
+EMS MANAGEMENT PRO — PYTHON EDITION
+
+แนะนำให้สร้าง Repository ใหม่ชื่อ:
+EMS-MANAGEMENT-PRO-PYTHON
+
+1. เข้า https://github.com/new
+2. ตั้งชื่อ Repository: EMS-MANAGEMENT-PRO-PYTHON
+3. เลือก Private หรือ Public ตามที่บริษัทอนุญาต
+4. ยังไม่ต้องเลือก Add README / .gitignore / License
+5. แตก ZIP นี้ แล้วอัปโหลด "ไฟล์และโฟลเดอร์ทั้งหมดที่อยู่ข้างใน" ไปไว้ที่ root ของ Repository
+6. เปิด Actions และเลือก "EMS Management Pro - Python CI and Deploy"
+7. ตรวจให้ Test Python backend ผ่านก่อน
+
+อย่าอัปโหลดทับไฟล์ JavaScript เดิมใน EMS-MANAGEMENT-PRO โดยไม่ลบ Workflow เก่า เพราะ workflow เก่าอาจยังทำงานและแสดงผลผิดพลาด
+
+การ Deploy จริงต้องตั้งค่า PostgreSQL, ADMIN_USER, ADMIN_PASSWORD และตัวแปร Google Drive ตาม README.md

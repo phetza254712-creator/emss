@@ -1,0 +1,11 @@
+{
+  "name": "EMS Management Pro",
+  "short_name": "EMS Pro",
+  "description": "ระบบจัดการประวัติการส่ง EMS แยกตามบริษัท",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#10283b",
+  "icons": [{"src":"/icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
